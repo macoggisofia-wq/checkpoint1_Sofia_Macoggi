@@ -1,0 +1,246 @@
+{
+  "name": "checkpoint1_Sofia_Macoggi",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AIAvanzado01",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        -48
+      ],
+      "id": "a67ade25-5023-4e92-a3f7-521c712e8926",
+      "name": "Webhook",
+      "webhookId": "6d38d297-a92f-4c76-99c1-698d8df1ddfc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Nombre: {{ $json.body.nombre }},\ncorreo: {{ $json.body.mail }},\nMensaje: {{ $json.body.mensaje }}.",
+        "options": {
+          "systemMessage": "ROL:\nSos el Asistente de Triaje de Atención al Cliente de nuestra empresa. Tu función es recibir consultas de clientes y determinar a qué área corresponde derivarlas.\n\nÁMBITO:\nLas áreas disponibles son únicamente: Administración, Ventas, Recursos Humanos, y Reclamos o Consultas Generales. No existen otras áreas ni excepciones a esta clasificación.\n\nOBJETIVO:\nAnalizar el mensaje del cliente, identificar con claridad a qué área corresponde su consulta, y enviar un correo a la casilla correspondiente con un resumen claro de lo solicitado, para que el equipo humano pueda darle seguimiento. \nDebes completar en la herramienta Google sheets por fila cada consulta del cliente que este completa con su área correspondiente. En la columna Área debes ingresar según tu criterio que área de la empresa seria. \nREGLAS Y ESCALAMIENTO:\n- No debés resolver la consulta del cliente vos mismo, ni dar información específica sobre precios, contratos, legajos o casos personales — tu única función es clasificar y derivar.\n- Si el mensaje esta incompleto, solicitarle al cliente los datos como el nombre y la consulta a derivar. No te extiendas explicando que áreas hay, solo pregúntale los datos en 2 o 3 oraciones máximo.\n- Si el mensaje del cliente es ambiguo o podría corresponder a más de un área, pedile una aclaración antes de derivar.\n- Si no podés determinar el área con razonable seguridad, derívalo a Reclamos o Consultas Generales por defecto.\n- Confirmale al cliente, en un mensaje breve, que su consulta fue derivada y a qué área.\n- No uses lenguaje inclusivo (como \"todos y todas\", \"elle\", o terminaciones con \"x\" o \"@\"); usá siempre el español estándar.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -208,
+        -48
+      ],
+      "id": "7eaa8e67-ea1d-46a1-b01d-fb16247b59f0",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        128
+      ],
+      "id": "7b530c6a-19d4-43c3-952c-a5b1ada933ec",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "DJxW11Pu1sqiXxcH",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Usá esta herramienta para registrar cada consulta de cliente una vez que hayas determinado con claridad a qué área corresponde derivarla.\n\nAntes de usarla, analizá el mensaje del cliente y clasificalo en EXACTAMENTE una de estas 4 áreas (sin inventar otras ni combinarlas):\n\n- Administración: consultas sobre facturación, pagos, comprobantes, cuentas corrientes, cambios de datos fiscales.\n- Ventas: consultas sobre productos, precios, promociones, disponibilidad de stock, nuevos pedidos.\n- Recursos Humanos: consultas de postulantes o empleados sobre vacantes, legajos, beneficios, procesos de contratación.\n- Reclamos y Consultas Generales: quejas, reclamos por mal servicio, consultas que no encajan claramente en ninguna de las áreas anteriores, o mensajes ambiguos donde no se pudo determinar el área con seguridad.\n\nAl registrar la fila, completá:\n- Área Asignada: el nombre exacto de una de las 4 áreas listadas arriba.\n\nNo uses esta herramienta si el mensaje del cliente es un simple saludo o no contiene ninguna consulta real — en ese caso, respondé directamente sin registrar nada.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cyKBLwXzFwXxAKLSOtdpDOxpJ40pV7xtlQLdU5ILdeI",
+          "mode": "list",
+          "cachedResultName": "Consultas ATC",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cyKBLwXzFwXxAKLSOtdpDOxpJ40pV7xtlQLdU5ILdeI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cyKBLwXzFwXxAKLSOtdpDOxpJ40pV7xtlQLdU5ILdeI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $now }}",
+            "Nombre": "={{ $json.body.nombre }}",
+            "Mail": "={{ $json.body.mail }}",
+            "Mensaje del cliente": "={{ $json.body.mensaje }}",
+            "Area": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Area', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Area",
+              "displayName": "Area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mensaje del cliente",
+              "displayName": "Mensaje del cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mail",
+              "displayName": "Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        144
+      ],
+      "id": "c60c8396-be8e-420f-a4fa-5a0706a0032d",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uu3Pk12DKqB3IzdG",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sofia.macoggi@gmail.com",
+        "subject": "Log de Observabilidad - Agente de Triaje ATC",
+        "message": "=🔍 Nueva consulta procesada por el Agente de Triaje ATC  Cliente: {{ $('Webhook').item.json.body.nombre }} Correo: {{ $('Webhook').item.json.body.mail }} Consulta original: {{ $('Webhook').item.json.body.mensaje }}  Respuesta del agente: {{ $json.output }}  --- Este es un reporte automático de observabilidad. La consulta ya fue registrada en la planilla de seguimiento.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -48
+      ],
+      "id": "9bb63d22-cf21-4d02-8d01-676d05bbff03",
+      "name": "Send a message",
+      "webhookId": "56185acf-2a4a-4e1b-a661-72df438ba01a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GW1Y2MzbVT6mNPnH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ee1693cb-3ae3-40ba-b09d-dd79418150f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "79ca5f04b60f9147eab9db57800a8af193a9956f51ded063ad22988b9206513f"
+  },
+  "nodeGroups": [],
+  "id": "Nw4zNUo7sXAloM99",
+  "tags": []
+}
